@@ -1,0 +1,94 @@
+Data message decoding
+---------------------
+
+The data messages sent to the Live Objects platform by the IoT devices
+can be encoded in a customer specific format. For instance, the payload
+may be a string containing an hexadecimal value or a csv value. The Live
+Objects data decoding feature enables the customer to provision his own
+decoding grammar. On receiving the encoded message, the Live Objects
+platform will use this grammar to decode the payload into plain text
+json fields and record the json into the store service. The stored
+message will then be searchable with the advanced search service.
+
+![decoding message](  https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/documentation/images/decoding_message.png  )
+
+
+>:information_source: **Note**
+>
+> The decoding process is applied only to UPLINK data messages.
+
+When to use scripted decoders (js decoders) ? 
+---------------------------------------------
+
+
+>:heavy_exclamation_mark: **Important**
+>
+> Live Objects configurable (binary, csv) decoders should be used as
+> often as possible because they are lighter than scriptable decoders,
+> easier to manage and to test. 
+<a href="https://liveobjects.orange-business.com/doc/html/lo_manual.html#DEC" target="_blank">More info on Live Objects configurable decoders</a>
+
+However, some IoT devices send payloads which are too complex to be
+decoded with the configurable binary or csv Live Objects decoders. In
+this case, Orange partners can develop a scripted (javascript) decoder
+which will be validated by Orange during the provisioning process.
+
+Complex payload use cases include :
+
+**payloads with several different frame formats and complex rules.**
+
+    example :
+    A tracker device sends 2 distinct csv payloads:
+
+    * Format1
+    Now,110721 16:40,V,12,56Km/h,97%,https://www.google.fr/maps/@22.513015,114.057235
+    * Format2
+    353358017784062,Now,22.535888,114.063034,080310161834,A,9,27,30,179,0,15,8890,1346,,0000
+
+    When decoding the payload, if the first field is equal to "Now", a decoder specific to format 1 should be used. Otherwise, a decoder specific to format 2 should be used.
+
+**need to extract data from a field or split a field between value and
+unit.**
+
+    example :
+    The device sends a string "https://www.google.fr/maps/@22.513015,114.057235" and the decoder needs to extract the latitude and the longitude values from this string.
+    The device sends "56Km/h". During decoding, the string value will be split between the speed value (56) and the speed unit (Km/h).
+
+**lookup tables needed during decoding.**
+
+    example :
+    The device sends custom-encoded fields (Orange Button for instance). A lookup table embedded in the decoder is needed when decoding the field.
+
+    123456789012345;OBTN;GGRRCC;2;xx;0;S;E;3E7;3E7;
+    For instance, the decoder will include a lookup table which will be used to decode the "S" value (7th field in the payload) into 56%, the actual value.
+
+Why a javascript test framework? 
+--------------------------------
+
+Javascript code can be developed and tested using a simple text editor
+and a web browser. So why use this framework ?
+
+The Live Objects team intends to provide its customers with decoders for
+hundreds of distinct IoT devices.\
+ This framework helps to ensure homogeneous development, unit testing
+and output documentation for all the decoders.
+
+**homogeneous development.**
+
+    Use the Live Objects binary/csv library to avoid developing your own binary/csv parser.
+
+**unit testing.**
+
+    Standard java unit test classes for non-regression testing (decoding and output format).
+
+**output documentation.**
+
+    Standard java annotation to create the documentation for each output field.
+
+Development/test process
+------------------------
+
+![development\_process](https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/documentation/images/development_process.png)
+
+The JS decoder developments are usually based on the device
+documentation, which should include payload examples.
