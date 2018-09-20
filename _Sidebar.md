@@ -2,8 +2,6 @@
 
 ## Table of contents
 
-[Overview](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/Overview)
-
 [Guidelines for script development](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/Guidelines-for-script-development)
 
 
