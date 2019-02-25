@@ -247,7 +247,7 @@ will become after decoding
 >
 > -   for comments in your javascript code, use /\* \*/ instead of //
 >
-> -   in tour IDE, you can install a tool to perform javascript code
+> -   in your IDE, you can install a tool to perform javascript code
 >     analysis (example : [Sonarlint
 >     plugin](https://www.sonarlint.org/)).
 >
@@ -266,7 +266,7 @@ terms “property”, “propertyName” and “propertyValue”
 
 The main reference for the json output naming is the OneM2M TS 0023
 document (see
-[www.onem2m.org/technical/published-documents](http://www.onem2m.org/technical/published-documents)).
+[www.onem2m.org/technical/published-documents](http://www.onem2m.org/technical/published-drafts)).
 If the module/sensor is not present in the OneM2M TS 0023 document, you
 can propose a new naming, based on the general naming recommendations.
 
