@@ -266,7 +266,7 @@ terms “property”, “propertyName” and “propertyValue”
 
 The main reference for the json output naming is the OneM2M TS 0023
 document (see
-[www.onem2m.org/technical/published-drafts](http://www.onem2m.org/technical/published-drafts)).
+[www.onem2m.org/technical/published-drafts/release-3](http://www.onem2m.org/technical/published-drafts/release-3)).
 If the module/sensor is not present in the OneM2M TS 0023 document, you
 can propose a new naming, based on the general naming recommendations.
 
