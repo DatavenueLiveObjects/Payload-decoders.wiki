@@ -240,8 +240,8 @@ will become after decoding
 >     checking/provisioning, remove the "print" or "console.log"
 >     commands that you might have inserted in your code.
 >
-> -   do not use global variables in your script (it could lead to
->     unexpected behaviour in multi-threading).
+> -   do not use global variables (except for constant values) in your script = it could lead to
+>     unexpected behaviour in multi-threading.
 >
 > -   do not use recursive functions
 >
@@ -311,6 +311,11 @@ Elasticsearch.
 -   propertyValues of float/double type should be always returned with
     the decimal separator. Ex: "currentTemperature":{"value":23.0}
     rather than "currentTemperature":{"value":23}
+
+-   for long numbers (higher than 2^53 -1), string values should be used, instead
+    of numerical values. As long numbers might be rounded unaccurately due to javascript
+    limitations, they should be handled as string values.
+    One disavantage = Elastic Search can't aggregate indexed string data.
 
 -   separate values and units. Ex:
     {"currentTemperature":{"value":25.4, "unit":"°C"}}. This will be
