@@ -230,6 +230,10 @@ will become after decoding
 
     In LpWa, the sending of the message might be delayed to respect the "duty cycle". In this case, the payload may contain the delay in seconds. In order to get the timestamp of the measure, the delay must be substracted from the data message timestamp.
 
+#### Split decoding
+
+If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder (available since June 2021) that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual data processing path (see [liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION)).
+
 ### Good practices
 
 > :information_source:**Note**
