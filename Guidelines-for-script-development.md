@@ -230,7 +230,7 @@ will become after decoding
 
     In LpWa, the sending of the message might be delayed to respect the "duty cycle". In this case, the payload may contain the delay in seconds. In order to get the timestamp of the measure, the delay must be substracted from the data message timestamp.
 
-#### Split decoding
+#### Using a Split decoder
 
 If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder (available since June 2021) that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual data processing path (see [liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION)).
 
@@ -268,6 +268,8 @@ var decodeAndSplit = function(dataMessage) { ①
 ② Array of measures with their associated model, streamId and timestamp
 ③ Will become a message with « split rank » equal to 0
 ④ Will become a message with « split rank » equal to 1
+
+In some cases, you may find more useful to use the JSON.stringify() function, instead of the JsSplitUtils.stringify() one.
 
 The following incoming data message:
 
@@ -370,7 +372,7 @@ message with « split rank » 1:
 }
 ```
 
-① The section « network » is removed from the metadata in every message with a split.rank > 0
+① The section « network » is removed from the metadata (for every message with a split.rank greater than 0)
 
 ### Good practices
 
