@@ -234,6 +234,144 @@ will become after decoding
 
 If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder (available since June 2021) that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual data processing path (see [liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION)).
 
+**example : simple split script, with a static output containing two elements.**
+
+```javascript
+var decodeAndSplit = function(dataMessage) { ①
+  try {
+  return JsSplitUtils.stringify([ ②
+  { ③
+  model: 'model-after-decoding-1',
+  streamId: 'streamId-after-decoding-1',
+  timestamp: '2021-03-10T20:00:00.000Z',
+  value: {
+  key11: 'value11',
+  key12: 'value12'
+  }
+  },
+  { ④
+  model: 'model-after-decoding-2',
+  streamId: 'streamId-after-decoding-2',
+  timestamp: '2021-03-10T19:00:00.000Z',
+  value: {
+  key21: 'value21',
+  key22: 'value22'
+  }
+  }
+  ]);
+  } catch(e) {
+  return JsSplitUtils.toErrorString(e);
+  }
+};
+```
+① Must be named « decodeAndSplit ». Receives the whole data message as sole argument.
+② Array of measures with their associated model, streamId and timestamp
+③ Will become a message with « split rank » equal to 0
+④ Will become a message with « split rank » equal to 1
+
+The following incoming data message:
+
+```json
+{
+  "metadata": {
+  "source": "urn:lora:70B3D59BA0000000",
+  "connector": "lora",
+  "encoding": "mySplitEncoding",
+  "network": {
+  "lora": {
+  "signalLevel": 5,
+  "rssi": -95,
+  "sf": 7,
+  "port": 2,
+  "snr": 2.75,
+  "devEUI": "70B3D59BA0000000"
+  }
+  }
+  },
+  "streamId": "urn:lora:70B3D59BA0000000!uplink",
+  "created": "2021-03-10T20:00:09.048Z",
+  "model": "lora_v0",
+  "value": {
+  "payload": "0001fe"
+  },
+  "timestamp": "2021-03-10T20:00:08.767Z"
+}
+```
+
+will be split into the two following data messages after decoding:
+
+message with « split rank » 0:
+
+```json
+{
+  "metadata": {
+  "source": "urn:lora:70B3D59BA0000000",
+  "connector": "lora",
+  "encoding": "mySplitEncoding",
+  "network": {
+  "lora": {
+  "signalLevel": 5,
+  "rssi": -95,
+  "sf": 7,
+  "port": 2,
+  "snr": 2.75,
+  "devEUI": "70B3D59BA0000000"
+  }
+  },
+  "transformation": {
+  "decoder": {
+  "split": {
+  "rank": 0 ①
+  }
+  }
+  }
+  },
+  "streamId": "streamId-after-decoding-1", ②
+  "created": "2021-03-10T20:00:09.048Z",
+  "model": "model-after-decoding-1", ②
+  "value": {
+  "payload": "0001fe",
+  "key11": "value11", ③
+  "key12": "value12"
+  },
+  "timestamp": "2021-03-10T20:00:00.000Z" ②
+}
+```
+
+① A « split rank » is added in the metadata.
+② If present in the decoding output, the streamId, model and timestamp override the original ones
+③ The value of the decoding output is merged with the original one
+
+message with « split rank » 1:
+
+```json
+{
+  "metadata": { ①
+  "source": "urn:lora:70B3D59BA0000000",
+  "connector": "lora",
+  "encoding": "mySplitEncoding",
+  "transformation": {
+  "decoder": {
+  "split": {
+  "rank": 1 ①
+  }
+  }
+  }
+  },
+  "streamId": "streamId-after-decoding-2",
+  "created": "2021-03-10T20:00:09.048Z",
+  "model": "model-after-decoding-2",
+  "value": {
+  "payload": "0001fe",
+  "key21": "value21",
+  "key22": "value22"
+  },
+  "timestamp": "2021-03-10T19:00:00.000Z"
+}
+```
+
+① The section « network » is removed from the metadata in every message with a split.rank > 0
+
 ### Good practices
 
 > :information_source:**Note**
