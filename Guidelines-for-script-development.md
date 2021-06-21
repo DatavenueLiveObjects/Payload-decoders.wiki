@@ -265,11 +265,14 @@ var decodeAndSplit = function(dataMessage) { ①
 };
 ```
 ① Must be named « decodeAndSplit ». Receives the whole data message as sole argument.
-② Array of measures with their associated model, streamId and timestamp
-③ Will become a message with « split rank » equal to 0
-④ Will become a message with « split rank » equal to 1
 
-In some cases, you may find more useful to use the JSON.stringify() function, instead of the JsSplitUtils.stringify() one.
+② Array of measures with their associated model, streamId and timestamp.
+
+③ Will become a message with « split rank » equal to 0.
+
+④ Will become a message with « split rank » equal to 1.
+
+Note = In some cases, you may find more useful to use the JSON.stringify() function, instead of the JsSplitUtils.stringify() one.
 
 The following incoming data message:
 
@@ -341,8 +344,10 @@ message with « split rank » 0:
 ```
 
 ① A « split rank » is added in the metadata.
-② If present in the decoding output, the streamId, model and timestamp override the original ones
-③ The value of the decoding output is merged with the original one
+
+② If present in the decoding output, the streamId, model and timestamp override the original ones.
+
+③ The value of the decoding output is merged with the original one.
 
 message with « split rank » 1:
 
