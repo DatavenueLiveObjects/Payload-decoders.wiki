@@ -65,7 +65,9 @@ unit.**
 **split decoding.**
 
     example :
-    If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual data processing path. For further details, please see the LiveObjects manual (https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#_split_decoding)
+    If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder that enables you to « split » the original data message into several data messages (typically one per measure).
+    Each resulting data message will then follow the usual data processing path.
+    <a href="https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#_split_decoding" target="_blank">For further details, please see the LiveObjects manual.</a>
 
 Why a javascript test framework? 
 --------------------------------
