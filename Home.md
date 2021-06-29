@@ -73,7 +73,8 @@ unit.**
 **code generator.**
 
 You can interactively build your decoder code, by using the LiveObjects Decoder Portal.
-<a href="https://codegenerator-lopayloadtest.noprod-b.kmt.orange.com/faq" target="_blank">For further details, please see its FAQ page.</a>
+
+<a href="https://codegenerator-lopayloadtest.noprod-b.kmt.orange.com/" target="_blank">For further details, please see its FAQ page.</a>
 
 Why a javascript test framework? 
 --------------------------------
