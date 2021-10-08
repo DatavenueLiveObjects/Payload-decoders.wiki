@@ -28,6 +28,8 @@ Installing the JS decoder test framework project
 The JS decoder test framework is provided as a Maven project (pom.xml
 file) which can be imported in Eclipse or IntelliJ IDEs.
 
+For Eclipse IDE, the lastest compatible version with Java 8 is the 4.16 (2020-06) version.
+
 ### Install the utility library in Maven 
 
 > :warning:**Note**
@@ -40,13 +42,13 @@ Open a Command window and run the following Maven command in the
 directory containing the pom.xml file :
 
 ```script
-mvn install:install-file -Dfile="" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="1.2.3" -Dpackaging="jar"
+mvn install:install-file -Dfile="" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="2.0.0" -Dpackaging="jar"
 ```
 
 Example :
 
 ```script
-mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-1.2.3-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="1.2.3" -Dpackaging="jar"
+mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-2.0.0-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="2.0.0" -Dpackaging="jar"
 ```
 
 This will result in the jar to be placed in the maven local repository
