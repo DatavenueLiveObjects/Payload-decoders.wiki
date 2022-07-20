@@ -15,5 +15,5 @@
 -   Optionally, you can provide also a "model" name which will be used
     as a prefix for the indexation of your data values (@model.value).
 
-:information_source: Please send these items by email to <liveobjects.support@orange.com>
+:information_source: Please send these items by email to <liveobjects.decoder@orange.com>
 
