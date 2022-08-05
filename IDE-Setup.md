@@ -42,13 +42,13 @@ Open a Command window and run the following Maven command in the
 directory containing the pom.xml file :
 
 ```script
-mvn install:install-file -Dfile="" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="2.0.0" -Dpackaging="jar"
+mvn install:install-file -Dfile="" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
 ```
 
 Example :
 
 ```script
-mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-2.0.0-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="2.0.0" -Dpackaging="jar"
+mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-3.0.1-SNAPSHOT-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
 ```
 
 This will result in the jar to be placed in the maven local repository
@@ -75,8 +75,8 @@ In the command window, run :
 Example :
 
 ```script
-    cd "C:\Users\decoder\.m2\repository\org\projectlombok\lombok\1.16.10"
-    java -jar lombok-1.16.10.jar
+    cd "C:\Users\decoder\.m2\repository\org\projectlombok\lombok\1.18.20"
+    java -jar lombok-1.18.20.jar
 ```
 
 ![development\_process](https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/documentation/images/lombok.png)
