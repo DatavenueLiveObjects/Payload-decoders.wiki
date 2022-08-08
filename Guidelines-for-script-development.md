@@ -582,6 +582,26 @@ taken from the device documentation or from "real" payloads sent by a
 >         checkScript(<javascript file name without extension>);
 >     }
 > ```
+### Efficiency metrics – profiling
+In order to reduce overcomplexity of the decoders and encourage developers to create more efficient code, efficiency metrics has been implemented. For every decoder, an additional unit test should be added:
+```java
+    @Test
+    public void should_profile() throws JsDecodingException {
+        String input = "<your payload example (copied from the device documentation for instance)>";
+        log.info("result: {}", profile(SCRIPT_PATH, input, null));
+    }
+```
+For the whole-data-message decoders or split decoders please see the examples, as the profiling tests look a little different.
+
+Results of the metrics can be found in console log after running unit tests:
+
+```
+result: ProfilingScore(name=example2/binaryDecoder, compilation=0.13480848078570368, execution=0.3980905119045361, objectCount=0.27835051546391754, properties=0.32280701754385965)
+```
+
+It is important that the results do not exceed 1.0 for any of the complexity criteria (compilation, execution, objectCount, properties). Otherwise, please try to optimize the code in order to reduce complexity.
+
+
 
 ### Output documentation 
 
