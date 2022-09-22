@@ -9,8 +9,10 @@
 -   Run your JUnit test class in your IDE.
 
 -   Provide the Orange administrator with a zip file containing your
-    javascript js file, your unit test class (java file) and your
+    javascript js file (but with extension .js_txt - all .js files are cut by mail policy), your unit test class (java file) and your
     documentation output pojos.
+
+-   If you have problem to send zipped code via email you can send link to download it from repository or ftp server.
 
 -   Optionally, you can provide also a "model" name which will be used
     as a prefix for the indexation of your data values (@model.value).
