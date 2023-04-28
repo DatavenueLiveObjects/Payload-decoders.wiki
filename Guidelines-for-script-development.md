@@ -5,6 +5,32 @@ Javascript development
 
 The javascript version must be compliant with ECMA Script 5.
 
+### Javascript syntax requirements and limitations
+
+To comply with ES5 standard, the standalone js file and other limitations, please make sure to follow these rules:
+
+ -   before sending your script to the Live Objects team for
+     checking/provisioning, remove any `print` or `console.log`
+     commands that you might have inserted in your code
+
+ -   do not use global variables (except for constant values) in your script - it could lead to
+     unexpected behaviour in multi-threading.
+
+-    always put semicolon `;` at the end of line
+
+ -   do not use ~~`const`~~, ~~`let`~~ keywords, instead use `var` (ES5)
+
+ -   do not use recursive functions
+
+ -   for comments in your javascript code, use multiline `/* */` instead of singleline ~~`//`~~
+
+ -   do not use any dependencies to other files (~~`require()`~~, ~~`import`~~). Include your dependencies (if any) inline
+
+ -   in your IDE, you can install a tool to perform javascript code
+     analysis (example : [Sonarlint
+     plugin](https://www.sonarlint.org/)).
+
+
 ### Javascript file naming convention
 
 **Please follow the naming convention, using CamelCase notation :**
@@ -379,27 +405,6 @@ message with « split rank » 1:
 
 ① The section « network » is removed from the metadata (for every message with a split.rank greater than 0)
 
-### Good practices
-
-> :information_source:**Note**
->
-> Please use the following practices when writing your script :
->
-> -   before sending your script to the Live Objects team for
->     checking/provisioning, remove the "print" or "console.log"
->     commands that you might have inserted in your code.
->
-> -   do not use global variables (except for constant values) in your script = it could lead to
->     unexpected behaviour in multi-threading.
->
-> -   do not use recursive functions
->
-> -   for comments in your javascript code, use /\* \*/ instead of //
->
-> -   in your IDE, you can install a tool to perform javascript code
->     analysis (example : [Sonarlint
->     plugin](https://www.sonarlint.org/)).
->
 Output data format 
 ------------------
 
