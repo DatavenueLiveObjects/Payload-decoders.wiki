@@ -70,12 +70,6 @@ unit.**
     If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder that enables you to « split » the original data message into several data messages (typically one per measure).
     Each resulting data message will then follow the usual data processing path.
 
-**code generator.**
-
-You can interactively build your decoder code, by using the LiveObjects Decoder Portal.
-
-<a href="https://codegenerator-lopayloadtest.noprod-b.kmt.orange.com/" target="_blank">For further details, please see its FAQ page.</a>
-
 Why a javascript test framework? 
 --------------------------------
 
