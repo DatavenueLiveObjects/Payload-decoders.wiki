@@ -30,6 +30,17 @@ To comply with ES5 standard, the standalone js file and other limitations, pleas
      analysis (example : [Sonarlint
      plugin](https://www.sonarlint.org/)).
 
+#### Preliminary acceptance testing
+Before sending your decoder to Orange for provisioning you should perform the preliminary acceptance tests. For that you need *Node.js* and *npm* installed. The tests check the JS decoder code for common errors including compatibility with ES5 standard and perform general static code analysis using *eslint*. To run the preliminary tests:
+```bash
+cd decoder-preliminary-acceptance
+npm install
+node main.js -f <path-to-javascript-decoder>
+```
+If your decoder doesn't utilise any Live Objects Framework - specific objects (such as BinaryDecoder, JsonUtils etc.), you should also test the decoder for proper payload parsing. Do that in the following way:
+```bash
+node main.js -f <path-to-javascript-decoder> -l <hex-payload-without-the-0x-prefix>
+```
 
 ### Javascript file naming convention
 
