@@ -30,8 +30,8 @@ To comply with ES5 standard, the standalone js file and other limitations, pleas
      analysis (example : [Sonarlint
      plugin](https://www.sonarlint.org/)).
 
-#### Preliminary acceptance testing
-Before sending your decoder to Orange for provisioning you should perform the preliminary acceptance tests. For that you need *Node.js* and *npm* installed. The tests check the JS decoder code for common errors including compatibility with ES5 standard and perform general static code analysis using *eslint*. To run the preliminary tests:
+### Preliminary acceptance testing
+Before sending your decoder to Orange for provisioning **you should perform the preliminary acceptance tests**. For that you need *Node.js* and *npm* installed. The tests check the JS decoder code for common errors including compatibility with ES5 standard and perform general static code analysis using *eslint*. To run the preliminary tests:
 ```bash
 cd decoder-preliminary-acceptance
 npm install
@@ -40,6 +40,21 @@ node main.js -f <path-to-javascript-decoder>
 If your decoder doesn't utilise any Live Objects Framework - specific objects (such as BinaryDecoder, JsonUtils etc.), you should also test the decoder for proper payload parsing. Do that in the following way:
 ```bash
 node main.js -f <path-to-javascript-decoder> -l <hex-payload-without-the-0x-prefix>
+```
+#### Auto-fix errors after preliminary acceptance testing
+Some eslint errors can be fixed automatically.
+```
+[...]
+  104:5   error  'errors' is not defined               no-undef
+  105:5   error  Unexpected object shorthand property  es5/no-shorthand-properties
+  105:5   error  'warnings' is not defined             no-undef
+
+✖ 31 problems (31 errors, 0 warnings)
+  18 errors and 0 warnings potentially fixable with the `--fix` option.
+```
+If you see such a message, you can fix the potentially fixable errors and warnings by:
+```bash
+npx eslint <path-to-javascript-decoder> --fix
 ```
 
 ### Javascript file naming convention
