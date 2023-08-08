@@ -26,7 +26,7 @@ Installing the JS decoder test framework project
 ### Installing the project in your favorite IDE 
 
 The JS decoder test framework is provided as a Maven project (pom.xml
-file) which can be imported in Eclipse or IntelliJ IDEs.
+file) which can be imported in **IntelliJ IDEA (recommended)** or Eclipse IDEs.
 
 For Eclipse IDE, the lastest compatible version with Java 8 is the 4.16 (2020-06) version.
 
@@ -42,14 +42,18 @@ Open a Command window and run the following Maven command in the
 directory containing the pom.xml file :
 
 ```script
-mvn install:install-file -Dfile="" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
+mvn install:install-file -Dfile="<path-to-lo-js-decoder-test-framework-utils>" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
 ```
 
 Example :
 
 ```script
-mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-3.0.1-SNAPSHOT-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
+mvn install:install-file -Dfile="C:/projects/lo-js-decoder-sample/lib/lo-js-decoder-test-framework-utils-3.0.1-jar-with-dependencies.jar" -DgroupId="com.orange.lo" -DartifactId="lo-js-decoder-test-framework-utils" -Dversion="3.0.1" -Dpackaging="jar"
 ```
+
+#### (Alternative) Install via IntelliJ IDEA
+You can also add .jar file from /lib/ as a dependency in IntelliJ options: File > Project Structure > Modules > Plus Icon > Add a .jar file
+
 
 This will result in the jar to be placed in the maven local repository
 (i.e in your .m2\\respository directory for a Windows user).
@@ -68,7 +72,14 @@ mvn clean install
 The referenced libraries which are not provided (like the Lombok
 library) are then automatically downloaded from the internet.
 
-### Install the Lombok library (Eclipse). 
+### Use the correct Java version
+Make sure your IDE utilizes the correct Java SDK version (1.8.0).
+
+In IntelliJ IDEA you can set it at: `File > Project Structure > Project > SDK`.
+
+
+
+### Install the Lombok library (Eclipse only). 
 
 In the command window, run :
 
@@ -127,6 +138,11 @@ and one test method for each device payload.
 The test results can be seen in the IDE console.
 
 ![junit\_test\_results](https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/documentation/images/junit_test_results.png)
+
+#### IntelliJ IDEA Errors
+If you encounter some errors trying to run the tests (and you use IntelliJ), make sure to:
+1. Enable the "use plugin registry" option `File > Settings -> Build, Execution, Deployment -> Build Tools -> Maven -> Use plugin registry`
+2. Enable Annotation processing for Lombok `File > Settings > Build, Execution, Deployment > Compiler > Annotation Processors > Enable annotation processing`
 
 Debugging your javascript code 
 ------------------------------
