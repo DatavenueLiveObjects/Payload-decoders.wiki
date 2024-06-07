@@ -3,7 +3,7 @@ Javascript development
 
 ### Javascript version 
 
-The javascript version must be compliant with ECMA Script 5.
+The javascript version must be compliant with **ECMA Script 5 (ES5)**.
 
 ### Javascript syntax requirements and limitations
 
@@ -29,6 +29,56 @@ To comply with ES5 standard, the standalone js file and other limitations, pleas
  -   in your IDE, you can install a tool to perform javascript code
      analysis (example : [Sonarlint
      plugin](https://www.sonarlint.org/)).
+
+### The entry function
+The entry function must meet the following criteria:
+- function expression declared as a `var` variable
+- accepted variable names are `decode`, `decodeAndSplit` (in case of split decoders)
+- one or two accepted function arguments: `function(encoded)` or `function(encoded, dataMessage)` (for the decoders parsing the message metadata) or just `function(dataMessage)` in case of split decoders
+- the `encoded` argument is of type `string` and includes the bytes to be parsed and decoded
+- the optional (not optional for split dec.) `dataMessage` argument is of type `string` and includes the JSON body of the whole LiveObjects message with metadata
+- implement `try..catch` block (the function must return an error and never throw exception)
+- **returns stringified JSON Object** of the decoded message
+
+The following examples illustrate well coded entry functions:
+
+```js
+var decode = function(encoded) {
+  try {
+    return JSON.stringify(doSomeParsingAndDecodingHere(encoded));
+  } catch(e) {
+    return JSON.stringify({ error: e });
+  }
+}
+
+```
+
+```js
+var decode = function(encoded, dataMessage) {
+	try {
+		var dataMessageObject = JSON.parse(dataMessage);
+		var decoded;
+		switch (dataMessageObject.metadata.network.lora.port) {
+		case 1:
+			decoded = "decodedPort1";
+			break;
+		case 2:
+			decoded = "decodedPort2";
+			break;
+		case 3:
+			decoded = "decodedPort3";
+			break;
+		default:
+			decoded = "decodedPort";
+		}
+		return JSON.stringify({
+			"field1" : decoded
+		});
+	} catch (e) {
+		return JSON.stringify({ error: e });
+	}
+};
+```
 
 ### Preliminary acceptance testing
 Before sending your decoder to Orange for provisioning **you should perform the preliminary acceptance tests**. For that you need *Node.js* and *npm* installed. The tests check the JS decoder code for common errors including compatibility with ES5 standard and perform general static code analysis using *eslint*. To run the preliminary tests:
