@@ -17,6 +17,31 @@ message will then be searchable with the advanced search service.
 >
 > The decoding process is applied only to UPLINK data messages.
 
+Encoded data message requirements
+---------------------------------------------
+
+In order to use the [decoding](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DEC) capability of Live Objects, a DataMessage must contain additional `value.payload` and `metadata.encoding` fields:
+
+```json
+{
+    "value": {
+        "payload": "000003F5000000DD"
+    },
+    "metadata": {
+        "encoding": "my_js_decoder_v1.0"
+    }
+}
+```
+| Field             | Description                                                                                                                 |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| value.payload     | (Mandatory). Payload to decode. *Must be a string.* Usually a hex formatted string. |
+| metadata.encoding | (Mandatory). Decoder name, that should match the 'encoding' name of the decoder that can process this message.              |
+
+>:information_source: **Note**
+>
+> If the `value.payload` field is undefined or holds an object or an array (non-primitive type), the decoding service won't work properly.
+> If the payload contains a complex or nested data type it has to be stringified beforehand.
+
 When to use scripted decoders (js decoders) ? 
 ---------------------------------------------
 
