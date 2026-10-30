@@ -38,18 +38,20 @@ The entry function must meet the following criteria:
 - the `encoded` argument is of type `string` and includes the bytes to be parsed and decoded
 - the optional (not optional for split dec.) `dataMessage` argument is of type `string` and includes the JSON body of the whole LiveObjects message with metadata
 - implement `try..catch` block (the function must return an error and never throw exception)
-- **returns stringified JSON Object** of the decoded message
+- a classic `decode` function **returns a stringified JSON object**
+- a split `decodeAndSplit` function returns its messages using
+  `JsSplitUtils.stringify(...)`; see [Using a Split decoder](#using-a-split-decoder)
 
 The following examples illustrate well coded entry functions:
 
 ```js
 var decode = function(encoded) {
   try {
-    return JSON.stringify(doSomeParsingAndDecodingHere(encoded));
+    return JSON.stringify({ payload: encoded });
   } catch(e) {
-    return JSON.stringify({ error: e });
+    return JSON.stringify({ error: String(e) });
   }
-}
+};
 
 ```
 
@@ -75,22 +77,62 @@ var decode = function(encoded, dataMessage) {
 			"field1" : decoded
 		});
 	} catch (e) {
-		return JSON.stringify({ error: e });
+		return JSON.stringify({ error: String(e) });
 	}
 };
 ```
 
 ### Preliminary acceptance testing
-Before sending your decoder to Orange for provisioning **you should perform the preliminary acceptance tests**. For that you need *Node.js* and *npm* installed. The tests check the JS decoder code for common errors including compatibility with ES5 standard and perform general static code analysis using *eslint*. To run the preliminary tests:
+Before sending your decoder to Orange for provisioning **you should perform the preliminary acceptance checks**.
+Install a supported Node.js LTS release and npm. These are separate from
+the Java/JUnit decoding tests: Node.js runs the checking tool, but decoder
+scripts must still comply with ES5.
+
+From the `Payload-decoders` repository root:
+
 ```bash
 cd decoder-preliminary-acceptance
 npm install
-node main.js -f <path-to-javascript-decoder>
+node main.js -f "../lo-js-decoder-test-framework-samples/src/test/resources/javascript/example1/firstDecoder.js"
 ```
-If your decoder doesn't utilise any Live Objects Framework - specific objects (such as BinaryDecoder, JsonUtils etc.), you should also test the decoder for proper payload parsing. Do that in the following way:
+
+Replace the example path with your decoder's path. Paths are relative to
+the `decoder-preliminary-acceptance` directory; keep the quotes if the path
+contains spaces. Run the command from this directory because the tool
+loads `.eslintrc.js` and `help.js` from the current working directory.
+
+The tool checks for a `try..catch` entry function and runs ESLint for syntax
+and ES5 compatibility. Read the console output and resolve reported errors;
+warnings also need review. The current tool does **not reliably return a
+nonzero exit status for failed checks**, so exit status alone is not proof
+that a script passed. `npm test` is a placeholder, not the acceptance
+command.
+
+The first-decoder template reports an unused `encoded` argument warning
+because it returns a fixed value. Other samples can also have lint
+findings: for example, `example2/binaryDecoder.js` currently reports a
+redeclared `longitude` variable. A passing JUnit suite does not mean the
+separate static checks are clean.
+
+For a standalone, single-argument `decode(encoded)` function, the optional
+payload argument performs an additional runtime/return-format check:
+
 ```bash
-node main.js -f <path-to-javascript-decoder> -l <hex-payload-without-the-0x-prefix>
+node main.js -f "/absolute/path/to/yourDecoder.js" -l "0127520a5a0213244567bdded154ffff07"
 ```
+
+Use an input appropriate to your decoder (hexadecimal without `0x` for
+hex-based decoders, or a CSV string for CSV decoders). This check does not
+assert the decoded field values. It cannot replace the JUnit tests, which
+provide the Live Objects helpers and assertions.
+
+Do not use the Node.js payload check for decoders that need
+`BinaryDecoder`, `CsvDecoder`, `JsonUtils`, or other framework helpers, for
+whole-message decoders, or for split decoders. Use the corresponding
+Java/JUnit examples instead. The Node.js tool does not reproduce the
+framework's runtime environment, and its payload mode does not correctly
+validate split-decoder output.
+
 #### Auto-fix errors after preliminary acceptance testing
 Some eslint errors can be fixed automatically.
 ```
@@ -104,8 +146,11 @@ Some eslint errors can be fixed automatically.
 ```
 If you see such a message, you can fix the potentially fixable errors and warnings by:
 ```bash
-npx eslint <path-to-javascript-decoder> --fix
+npx eslint "/absolute/path/to/yourDecoder.js" --fix
 ```
+
+Run this from `decoder-preliminary-acceptance`, review the changes, and
+rerun both the preliminary checks and your JUnit tests.
 
 ### Javascript file naming convention
 
@@ -146,7 +191,7 @@ ease the decoder development and ensure homogeneous development.
 var decode = function(encoded) {
 	try {	
                 var dsl = 'short temperature; ushort pressure_value;';             
-	        var decoded = BinaryDecoder.decode(dsl, encoded);			 
+	        var decoded = JSON.parse(BinaryDecoder.decode(dsl, encoded));
 		return JSON.stringify(decoded);
 	} catch (e) {
 		return "{\"error\":\"decoding failed\"}";
@@ -154,9 +199,9 @@ var decode = function(encoded) {
 }; 
 ```
 
-Detailed description :
+Detailed description (the entry-function declaration below is a fragment):
 
-```javascript
+```text
 var decode = function(encoded) {
 ```
 -   your javascript function. In this example, the main function
@@ -169,13 +214,14 @@ var dsl = 'short temperature; ushort pressure_value;';
 ```
 -   prepare the binary payload format description. More information :
     [Live Objects developer
-    manual](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DEC)
+    manual](https://liveobjects.orange-business.com/doc/html/home/-/lo_manual/data_transformation/adoc/data_decoding.html#DEC_BINARY)
 
 ```javascript
-var decoded = BinaryDecoder.decode(dsl, encoded);	
+var decoded = JSON.parse(BinaryDecoder.decode(dsl, encoded));
 ```
--   decode the input value (encoded data) using the Live Objects
-    binary decoder.
+-   Decode the input using the Live Objects binary decoder, then parse
+    its JSON string into a JavaScript object. Calling `JSON.stringify`
+    directly on the library's string result would double-encode it.
 
 -   the decoded result can be post-processed or stringyfied and returned.
 
@@ -184,7 +230,7 @@ var decoded = BinaryDecoder.decode(dsl, encoded);
 -   Prepare the column definition
 
 ```javascript
- function prepareColumns() {
+function prepareColumns() {
     var columns = new Array();
     columns.push({
         name : 'fieldName1',
@@ -194,24 +240,35 @@ var decoded = BinaryDecoder.decode(dsl, encoded);
         name : 'fieldName2',
         type : 'NUMERIC'
     });
- }
+    return columns;
+}
 ```
 
 -   Set the options and call the Live Objects csv decoder
 
 ```javascript
-function decodeAndParse(columns) {
+function decodeAndParse(columns, encoded) {
     var options = {'columnSeparator': ','}; 
     return JSON.parse(CsvDecoder.decode(columns, options, encoded)); 
+}
+```
+
+Call these helpers from your entry function:
+
+```javascript
+var decode = function(encoded) {
+    try {
+        var decoded = decodeAndParse(prepareColumns(), encoded);
+        return JSON.stringify(decoded);
+    } catch (e) {
+        return JSON.stringify({ error: String(e) });
+    }
 };
 ```
 
--   : Prepare the csv options.
+For example, `sensor,12.5` supplies a string followed by a numeric value.
 
--   : decode the encoded data using the Live Objects csv decoder and put
-    the result into a javascript object.
-
-    -   For information : default values for the csv options
+Default values for the CSV options:
 
 ```javascript
     var options = {"useHeader": false,
@@ -226,8 +283,9 @@ function decodeAndParse(columns) {
 
 > :information_source:**Note**
 >
-> Check the sample tests in order to get detailed information on binary
-> and csv library usage.
+> `BinaryDecoderTest` demonstrates binary-library usage. The current four
+> samples do not include a dedicated CSV test class; add assertions for
+> your own CSV payloads.
 
 #### Using the data message during the decoding
 
@@ -243,22 +301,22 @@ Decoding sometimes requires to have access to fields in the datamessage.
     var decode = function(encoded, dataMessage) {
 
     try {
-        var dataMessage=JSON.parse(dataMessage);
+        var dataMessageObject = JSON.parse(dataMessage);
 
         var decoded;
 
-        switch(dataMessage.metadata.network.lora.port) {
+        switch(dataMessageObject.metadata.network.lora.port) {
         case 1:
-           decoded="decodedPort1"
+           decoded = "decodedPort1";
            break;
         case 2:
-            decoded="decodedPort2"
+            decoded = "decodedPort2";
             break;
         case 3:
-            decoded="decodedPort3"
+            decoded = "decodedPort3";
             break;
          default:
-            decoded="decodedPort"
+            decoded = "decodedPort";
         }
         return JSON.stringify({
             "field1" : decoded
@@ -283,7 +341,7 @@ Then, the incoming data message
             "rssi": -95,
             "sf": 7,
             "port": 2,
-            "snr": 2.75
+            "snr": 2.75,
             "devEUI": "70B3D59BA0000000"
          }
       }
@@ -312,7 +370,7 @@ will become after decoding
             "rssi": -95,
             "sf": 7,
             "port": 2,
-            "snr": 2.75
+            "snr": 2.75,
             "devEUI": "70B3D59BA0000000"
          }
       }
@@ -321,7 +379,7 @@ will become after decoding
    "created": "2017-11-26T14:55:09.048Z",
     "model": "lora_v0",
    "value": {
-      "payload": "0001fe"
+      "payload": "0001fe",
       "field1":"decodedPort2"
    },
    "timestamp": "2017-11-26T14:55:08.767Z"
@@ -334,15 +392,15 @@ will become after decoding
 
 #### Using a Split decoder
 
-If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder (available since June 2021) that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual data processing path (see [liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DATA_TRANSFORMATION)).
+If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder (available since June 2021) that enables you to « split » the original data message into several data messages (typically one per measure). Each resulting data message will then follow the usual [data processing path](https://liveobjects.orange-business.com/doc/html/home/-/lo_manual/data_transformation/adoc/data_transformation.html).
 
 **example : simple split script, with a static output containing two elements.**
 
 ```javascript
-var decodeAndSplit = function(dataMessage) { ①
+var decodeAndSplit = function(dataMessage) {
   try {
-  return JsSplitUtils.stringify([ ②
-  { ③
+  return JsSplitUtils.stringify([
+  {
   model: 'model-after-decoding-1',
   streamId: 'streamId-after-decoding-1',
   timestamp: '2021-03-10T20:00:00.000Z',
@@ -351,7 +409,7 @@ var decodeAndSplit = function(dataMessage) { ①
   key12: 'value12'
   }
   },
-  { ④
+  {
   model: 'model-after-decoding-2',
   streamId: 'streamId-after-decoding-2',
   timestamp: '2021-03-10T19:00:00.000Z',
@@ -366,15 +424,17 @@ var decodeAndSplit = function(dataMessage) { ①
   }
 };
 ```
-① Must be named « decodeAndSplit ». Receives the whole data message as sole argument.
+The entry function must be named `decodeAndSplit`. It receives the whole
+data message as a JSON string.
 
-② Array of measures with their associated model, streamId and timestamp.
+`JsSplitUtils.stringify` serializes an array of measures with their
+associated model, streamId, and timestamp. Use `JsSplitUtils.toErrorString`
+in the error path, as in `example4/splitDecoder.js`.
 
-③ Will become a message with « split rank » equal to 0.
+The first element becomes a message with split rank `0`; the second
+becomes a message with split rank `1`.
 
-④ Will become a message with « split rank » equal to 1.
-
-Note = In some cases, you may find more useful to use the JSON.stringify() function, instead of the JsSplitUtils.stringify() one.
+Use `SplitTest` for a complete executable example with payload assertions.
 
 The following incoming data message:
 
@@ -428,41 +488,41 @@ message with « split rank » 0:
   "transformation": {
   "decoder": {
   "split": {
-  "rank": 0 ①
+  "rank": 0
   }
   }
   }
   },
-  "streamId": "streamId-after-decoding-1", ②
+  "streamId": "streamId-after-decoding-1",
   "created": "2021-03-10T20:00:09.048Z",
-  "model": "model-after-decoding-1", ②
+  "model": "model-after-decoding-1",
   "value": {
   "payload": "0001fe",
-  "key11": "value11", ③
+  "key11": "value11",
   "key12": "value12"
   },
-  "timestamp": "2021-03-10T20:00:00.000Z" ②
+  "timestamp": "2021-03-10T20:00:00.000Z"
 }
 ```
 
-① A « split rank » is added in the metadata.
+A split rank is added in the metadata.
 
-② If present in the decoding output, the streamId, model and timestamp override the original ones.
+If present in the decoding output, the streamId, model and timestamp override the original ones.
 
-③ The value of the decoding output is merged with the original one.
+The value of the decoding output is merged with the original one.
 
 message with « split rank » 1:
 
 ```json
 {
-  "metadata": { ①
+  "metadata": {
   "source": "urn:lora:70B3D59BA0000000",
   "connector": "lora",
   "encoding": "mySplitEncoding",
   "transformation": {
   "decoder": {
   "split": {
-  "rank": 1 ①
+  "rank": 1
   }
   }
   }
@@ -479,7 +539,8 @@ message with « split rank » 1:
 }
 ```
 
-① The section « network » is removed from the metadata (for every message with a split.rank greater than 0)
+The `network` section is removed from the metadata for every message with a
+split rank greater than 0.
 
 Output data format 
 ------------------
@@ -496,7 +557,7 @@ terms “property”, “propertyName” and “propertyValue”
 
 The main reference for the json output naming is the OneM2M TS-0023
 document (see
-[www.onem2m.org/technical/published-drafts/release-3](http://www.onem2m.org/technical/published-drafts/release-3)).
+[oneM2M Release 3 specifications](https://www.onem2m.org/technical/published-specifications/release-3)).
 If the module/sensor is not present in the OneM2M TS 0023 document, you
 can propose a new naming, based on the general naming recommendations.
 
@@ -538,9 +599,10 @@ Elasticsearch.
 
 ### Numbers
 
--   propertyValues of float/double type should be always returned with
-    the decimal separator. Ex: "currentTemperature":{"value":23.0}
-    rather than "currentTemperature":{"value":23}
+-   Return numeric measurements as JSON numbers, not quoted strings.
+    JavaScript has one `Number` type; `JSON.stringify` serializes `23.0`
+    as `23`. Do not rely on a trailing `.0` to distinguish integers and
+    floating-point values in the serialized output.
 
 -   for long numbers (higher than 2^53 -1), string values should be used, instead
     of numerical values. As long numbers might be rounded unaccurately due to javascript
@@ -563,10 +625,12 @@ for the measures. The name of the array will be plural.
 
 Example :
 ```json
+{
     "temperature": {
-                "unit": "°C",
-                "currentTemperatures": [{"value": 22.2}]
-            }
+        "unit": "°C",
+        "currentTemperatures": [{"value": 22.2}]
+    }
+}
 ```
 
 ### Proposed list of fields name (examples) 
@@ -577,36 +641,42 @@ Example :
 -   battery level
 
 ```json
-
-      "battery": {
+{
+    "battery": {
         "level": {
-          "unit": "%",
-          "value": 90
+            "unit": "%",
+            "value": 90
         }
-      }
+    }
+}
 ```
 -   battery voltage
 
 ```json
-      "battery": {
+{
+    "battery": {
         "voltage": {
-          "unit": "V",
-          "value": 3.6
+            "unit": "V",
+            "value": 3.6
         }
-      }
+    }
+}
 ```
 
 -   battery status
 
 ```json
-      "battery": {
+{
+    "battery": {
         "lowBattery": false
-      }
+    }
+}
 ```
 -   temperature
 
 ```json
-      "temperature": {
+{
+    "temperature": {
         "unit": "°C",
         "currentTemperature": {
           "value": 21.2
@@ -616,16 +686,19 @@ Example :
         },
         "maxTemperature": {
           "value": 23.2
+            }
         }
       }
 ```
 -   humidity
 
 ```json
-      "humidity": {
+{
+    "humidity": {
         "relativeHumidity": {
           "value": 34.34,
           "unit": "%"
+            }
         }
       }
 ```
@@ -655,21 +728,31 @@ taken from the device documentation or from "real" payloads sent by a
 >
 > In order to help following the good practices, an automatic check of
 > the javascript code is available. Just add the test below to your java
-> test class :
+> test class, extending `com.orange.lo.decoder.js.TestBase` and importing
+> `org.junit.Test` and
+> `com.orange.lo.decoder.js.exception.JsDecodingException`:
 >
 >```java
 >     @Test
->     public void should_check_script() throws IOException, DecodingException, JsDecoderBuildingException {
->         checkScript(<javascript file name without extension>);
+>     public void should_check_script() throws JsDecodingException {
+>         checkScript("example2/binaryDecoder");
 >     }
 > ```
+
+The script path is relative to `src/test/resources/javascript/` and omits
+the `.js` extension. This framework check and the separate Node.js
+preliminary acceptance checks complement your decoding assertions; neither
+replaces them.
+
 ### Efficiency metrics – profiling
-In order to reduce overcomplexity of the decoders and encourage developers to create more efficient code, efficiency metrics has been implemented. For every decoder, an additional unit test should be added:
+Add a profiling test for each decoder. In a class extending `TestBase`
+and using Lombok's `@Slf4j`, the binary example is:
+
 ```java
     @Test
     public void should_profile() throws JsDecodingException {
-        String input = "<your payload example (copied from the device documentation for instance)>";
-        log.info("result: {}", profile(SCRIPT_PATH, input, null));
+        String input = "0127520a5a0213244567bdded154ffff07";
+        log.info("result: {}", profile("example2/binaryDecoder", input, null));
     }
 ```
 For the whole-data-message decoders or split decoders please see the examples, as the profiling tests look a little different.
@@ -682,6 +765,9 @@ result: ProfilingScore(name=example2/binaryDecoder, compilation=0.13480848078570
 
 It is important that the results do not exceed 1.0 for any of the complexity criteria (compilation, execution, objectCount, properties). Otherwise, please try to optimize the code in order to reduce complexity.
 
+The sample profiling tests log the scores; they do not assert these
+thresholds. Review the scores in the console output as well as the JUnit
+pass/fail result.
 
 
 ### Output documentation 
@@ -690,7 +776,7 @@ The output documentation (i.e : documenting each field in the output
 json) is written inside java classes (pojo) corresponding to the output
 json structure. The output documentation is written as java annotations
 in the pojo classes and the java unit test class. See [this
-chapter](#OUTPUT_DOC) for more info.
+chapter](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/IDE-Setup#documenting-the-decoder-output) for more info.
 
 ### Naming conventions 
 
@@ -698,7 +784,7 @@ chapter](#OUTPUT_DOC) for more info.
 
 - package name : 
 
-```java
+```text
 com.orange.lo.decoder.js.<device manufacturer name>.<device name>.v<decoder major version>_<decoder revision version>
 ```
 example : com.orange.lo.decoder.js.pyrescom.classair.v1_0
@@ -709,17 +795,17 @@ example : com.orange.lo.decoder.js.pyrescom.classair.v1_0
 
 - package name : 
 
-```java
+```text
 com.orange.lo.decoder.js.<device manufacturer name>.<device name>.v<decoder major version>_<decoder  revision>.pojo
 ```
 
 example :
-```java
+```text
 com.orange.lo.decoder.js.pyrescom.classair.v1_0.pojo
 ```
 - java file name : 
 
-```java
+```text
 <deviceName><frameTypeName>.java
 ```
 

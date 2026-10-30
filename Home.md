@@ -1,3 +1,22 @@
+Getting started
+---------------
+
+This guide covers the JavaScript decoder test framework **3.0.2**, using
+**JDK 17** and **Maven 3**. Java 17 is the framework's runtime and build
+requirement; decoder scripts must still comply with **ECMAScript 5 (ES5)**.
+
+1. Follow [IDE Setup](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/IDE-Setup)
+   to install the bundled utility JAR and run all four sample decoders.
+   The unmodified suite contains **19 tests**.
+2. Read the [script development guidelines](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/Guidelines-for-script-development)
+   to develop and check your own decoder.
+3. Follow [Check and provision your script in Live Objects](https://github.com/DatavenueLiveObjects/Payload-decoders/wiki/Check-and-provision-your-script-in-Live-Objects)
+   when it is ready for acceptance.
+
+The [repository README](https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/README.md)
+and [sample POM](https://github.com/DatavenueLiveObjects/Payload-decoders/blob/master/lo-js-decoder-test-framework-samples/pom.xml)
+contain the current installation coordinates and build settings.
+
 Data message decoding
 ---------------------
 
@@ -20,7 +39,7 @@ message will then be searchable with the advanced search service.
 Encoded data message requirements
 ---------------------------------------------
 
-In order to use the [decoding](https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#DEC) capability of Live Objects, a DataMessage must contain additional `value.payload` and `metadata.encoding` fields:
+In order to use the [decoding](https://liveobjects.orange-business.com/doc/html/home/-/lo_manual/data_transformation/adoc/data_decoding.html#DEC) capability of Live Objects, a DataMessage must contain additional `value.payload` and `metadata.encoding` fields:
 
 ```json
 {
@@ -51,7 +70,7 @@ When to use scripted decoders (js decoders) ?
 > Live Objects configurable (binary, csv) decoders should be used as
 > often as possible because they are lighter than scriptable decoders,
 > easier to manage and to test. 
-<a href="https://liveobjects.orange-business.com/doc/html/lo_manual.html#DEC" target="_blank">More info on Live Objects configurable decoders</a>
+<a href="https://liveobjects.orange-business.com/doc/html/home/-/lo_manual/data_transformation/adoc/data_decoding.html#DEC" target="_blank">More info on Live Objects configurable decoders</a>
 
 However, some IoT devices send payloads which are too complex to be
 decoded with the configurable binary or csv Live Objects decoders. In
@@ -89,7 +108,7 @@ unit.**
 
 **split decoding.**
 
-<a href="https://liveobjects.orange-business.com/doc/html/lo_manual_v2.html#_split_decoding" target="_blank">For further details, please see the LiveObjects manual.</a>
+<a href="https://liveobjects.orange-business.com/doc/html/home/-/lo_manual/data_transformation/adoc/data_decoding.html#_split_decoding" target="_blank">For further details, please see the LiveObjects manual.</a>
 
     example :
     If your device sends several measures in a single data message, you can use a « split decoder ». It is a special type of javascript decoder that enables you to « split » the original data message into several data messages (typically one per measure).
